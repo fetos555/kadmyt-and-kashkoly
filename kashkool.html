@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta charset="UTF-8" />
+    <title>الكشكول الخدمي - إدارة البيانات</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+        body {
+            font-family: 'Tahoma', sans-serif;
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+            direction: rtl;
+            background-color: #f9fbe7;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #33691e;
+        }
+        
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+            color: #558b2f;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 6px;
+            border: 1px solid #a5d6a7;
+            font-size: 16px;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+        
+        button,
+        .btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background-color: #558b2f;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover,
+        .btn:hover {
+            background-color: #33691e;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        th,
+        td {
+            border: 1px solid #a5d6a7;
+            padding: 8px 12px;
+            text-align: right;
+            vertical-align: top;
+        }
+        
+        th {
+            background-color: #c5e1a5;
+            color: #33691e;
+        }
+        
+        .action-btns button {
+            margin-left: 6px;
+        }
+        
+        @media(max-width: 700px) {
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+            }
+            th,
+            td {
+                text-align: right;
+                border: none;
+                border-bottom: 1px solid #ccc;
+                position: relative;
+                padding-left: 50%;
+            }
+            th::before,
+            td::before {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                width: 45%;
+                white-space: nowrap;
+                font-weight: bold;
+                color: #558b2f;
+            }
+            tr {
+                margin-bottom: 15px;
+                border-bottom: 2px solid #a5d6a7;
+            }
+            td:nth-of-type(1)::before {
+                content: "درس";
+            }
+            td:nth-of-type(2)::before {
+                content: "العناوين";
+            }
+            td:nth-of-type(3)::before {
+                content: "شرح العناوين";
+            }
+            td:nth-of-type(4)::before {
+                content: "الهدف";
+            }
+            td:nth-of-type(5)::before {
+                content: "أدوات الشرح";
+            }
+            td:nth-of-type(6)::before {
+                content: "العمليات";
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>الكشكول الخدمي</h1>
+
+    <form id="koshkoolForm">
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <label for="lessonInput">الدرس:</label>
+        <input type="text" id="lessonInput" required placeholder="اكتب اسم الدرس" />
+
+        <label for="titlesInput">العناوين (مفصولة بفواصل):</label>
+        <input type="text" id="titlesInput" required placeholder="مثلاً: عنوان1, عنوان2" />
+
+        <label for="explanationInput">شرح العناوين:</label>
+        <textarea id="explanationInput" required placeholder="شرح مختصر للعناوين"></textarea>
+
+        <label for="goalInput">الهدف من الدرس:</label>
+        <textarea id="goalInput" required placeholder="الهدف من الدرس"></textarea>
+
+        <label for="toolsInput">أدوات الشرح:</label>
+        <textarea id="toolsInput" required placeholder="أدوات الشرح"></textarea>
+
+        <button type="submit" id="saveBtn">حفظ الدرس</button>
+        <button type="button" style="background: #558b2f; color: white; border: none; padding: 12px 25px; border-radius: 12px; font-size: 18px; cursor: pointer; transition: background-color 0.3s ease; max-width: 200px; margin-top: 10px;" onclick="window.location.href='index.html'">
+            الصفحة الرئيسية
+        </button>
+        <button type="button" id="cancelEditBtn" style="display:none; margin-top:10px; background:#b71c1c;">إلغاء التعديل</button>
+    </form>
+
+    <table id="entriesTable">
+        <thead>
+            <tr>
+                <th>درس</th>
+                <th>العناوين</th>
+                <th>شرح العناوين</th>
+                <th>الهدف</th>
+                <th>أدوات الشرح</th>
+                <th>العمليات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- البيانات تظهر هنا -->
+        </tbody>
+    </table>
+
+    <script>
+        const form = document.getElementById("koshkoolForm");
+        const lessonInput = document.getElementById("lessonInput");
+        const titlesInput = document.getElementById("titlesInput");
+        const explanationInput = document.getElementById("explanationInput");
+        const goalInput = document.getElementById("goalInput");
+        const toolsInput = document.getElementById("toolsInput");
+        const editIndexInput = document.getElementById("editIndex");
+        const saveBtn = document.getElementById("saveBtn");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
+        const entriesTableBody = document.querySelector("#entriesTable tbody");
+
+        let koshkoolData = [];
+
+        // تحميل البيانات من localStorage
+        function loadData() {
+            const data = localStorage.getItem("koshkoolData");
+            if (data) {
+                koshkoolData = JSON.parse(data);
+            } else {
+                koshkoolData = [];
+            }
+        }
+
+        // حفظ البيانات في localStorage
+        function saveData() {
+            localStorage.setItem("koshkoolData", JSON.stringify(koshkoolData));
+        }
+
+        // تحديث جدول العرض
+        function renderTable() {
+            entriesTableBody.innerHTML = "";
+
+            if (koshkoolData.length === 0) {
+                entriesTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#558b2f;">لا توجد بيانات محفوظة</td></tr>`;
+                return;
+            }
+
+            koshkoolData.forEach((entry, index) => {
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+        <td>${entry.lesson}</td>
+        <td>${entry.titles}</td>
+        <td>${entry.explanation}</td>
+        <td>${entry.goal}</td>
+        <td>${entry.tools}</td>
+        <td class="action-btns">
+          <button onclick="editEntry(${index})" class="btn" style="background:#0288d1;">تعديل</button>
+          <button onclick="deleteEntry(${index})" class="btn" style="background:#b71c1c;">حذف</button>
+        </td>
+      `;
+
+                entriesTableBody.appendChild(tr);
+            });
+        }
+
+        // إضافة أو تعديل بيانات
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+
+            const entry = {
+                lesson: lessonInput.value.trim(),
+                titles: titlesInput.value.trim(),
+                explanation: explanationInput.value.trim(),
+                goal: goalInput.value.trim(),
+                tools: toolsInput.value.trim(),
+            };
+
+            const editIndex = parseInt(editIndexInput.value);
+
+            if (editIndex === -1) {
+                // إضافة جديد
+                koshkoolData.push(entry);
+            } else {
+                // تعديل
+                koshkoolData[editIndex] = entry;
+                editIndexInput.value = -1;
+                saveBtn.textContent = "حفظ الدرس";
+                cancelEditBtn.style.display = "none";
+            }
+
+            saveData();
+            renderTable();
+            form.reset();
+        });
+
+        // تفعيل وضع التعديل
+        window.editEntry = function(index) {
+            const entry = koshkoolData[index];
+            lessonInput.value = entry.lesson;
+            titlesInput.value = entry.titles;
+            explanationInput.value = entry.explanation;
+            goalInput.value = entry.goal;
+            toolsInput.value = entry.tools;
+            editIndexInput.value = index;
+            saveBtn.textContent = "تعديل الدرس";
+            cancelEditBtn.style.display = "inline-block";
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        };
+
+        // حذف سجل
+        window.deleteEntry = function(index) {
+            if (confirm("هل أنت متأكد من حذف هذا الدرس؟")) {
+                koshkoolData.splice(index, 1);
+                saveData();
+                renderTable();
+            }
+        };
+
+        // إلغاء التعديل
+        cancelEditBtn.addEventListener("click", () => {
+            form.reset();
+            editIndexInput.value = -1;
+            saveBtn.textContent = "حفظ الدرس";
+            cancelEditBtn.style.display = "none";
+        });
+
+        // تحميل وعرض البيانات عند فتح الصفحة
+        loadData();
+        renderTable();
+    </script>
+
+</body>
+
+</html>

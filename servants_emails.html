@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta charset="UTF-8" />
+    <title>خدام + حضور وغياب</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+        body {
+            font-family: 'Tahoma', sans-serif;
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+            background-color: #e3f2fd;
+            direction: rtl;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1565c0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #90caf9;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #bbdefb;
+            color: #1565c0;
+        }
+        
+        button {
+            padding: 6px 12px;
+            background-color: #1e88e5;
+            border: none;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #1565c0;
+        }
+        /* مودال */
+        
+        #attendanceModal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+        
+        #attendanceContent {
+            background: white;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 600px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        #closeModalBtn {
+            float: left;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 20px;
+            border: none;
+            background: transparent;
+            color: #d32f2f;
+        }
+        
+        #closeModalBtn:hover {
+            color: #b71c1c;
+        }
+        
+        #attendanceTable th,
+        #attendanceTable td {
+            padding: 6px 8px;
+        }
+        
+        img.servant-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>قائمة الخدام وسجل الحضور والغياب</h1>
+    <button type="button" style="background: #1e88e5; color: white; border: none; padding: 12px 25px; border-radius: 12px; font-size: 18px; cursor: pointer; transition: background-color 0.3s ease; max-width: 200px; margin-top: 10px;" onclick="window.location.href='index.html'">
+        الصفحة الرئيسية
+    </button>
+
+    <table id="servantsTable">
+        <thead>
+            <tr>
+                <th>الصورة</th>
+                <th>الاسم</th>
+                <th>رقم التليفون</th>
+                <th>عرض الحضور والغياب</th>
+            </tr>
+        </thead>
+        <tbody id="servantsTableBody"></tbody>
+    </table>
+
+    <!-- مودال عرض الحضور والغياب -->
+    <div id="attendanceModal">
+        <div id="attendanceContent">
+            <button id="closeModalBtn">&times; إغلاق</button>
+            <h2 id="modalServantName"></h2>
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // اقرأ بيانات الخدام من localStorage
+        let servantsData = JSON.parse(localStorage.getItem("khadems") || "[]");
+
+        // بيانات الحضور والغياب (افتراضي - عدل حسب بياناتك)
+        let attendanceData = JSON.parse(localStorage.getItem("attendanceData") || `[
+    {"email":"mohamed@fetos.com","date":"2025-08-01","status":"حاضر"},
+    {"email":"mohamed@fetos.com","date":"2025-08-02","status":"غائب"},
+    {"email":"saeed@fetos.com","date":"2025-08-01","status":"حاضر"},
+    {"email":"ali@fetos.com","date":"2025-08-01","status":"حاضر"},
+    {"email":"ali@fetos.com","date":"2025-08-03","status":"غائب"}
+  ]`);
+
+        const servantsTableBody = document.getElementById("servantsTableBody");
+        const attendanceModal = document.getElementById("attendanceModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const modalServantName = document.getElementById("modalServantName");
+        const attendanceTableBody = document.getElementById("attendanceTableBody");
+
+        function renderServantsTable() {
+            servantsTableBody.innerHTML = "";
+            if (servantsData.length === 0) {
+                servantsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا توجد بيانات خدام</td></tr>';
+                return;
+            }
+            servantsData.forEach((servant, idx) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+        <td><img src="${servant.image || 'https://via.placeholder.com/50?text=No+Image'}" alt="صورة" class="servant-img" /></td>
+        <td>${servant.name}</td>
+        <td>${servant.phone || ''}</td>
+        <td><button onclick="showAttendance('${servant.phone}', '${servant.name}')">عرض الحضور والغياب</button></td>
+      `;
+                servantsTableBody.appendChild(tr);
+            });
+        }
+
+        // عرض الحضور والغياب في المودال بناءً على رقم التليفون (تقدر تغيّر المفتاح لو انت تستخدم الإيميل)
+        function showAttendance(phone, name) {
+            modalServantName.textContent = `سجل الحضور والغياب: ${name}`;
+            // فلترة بيانات الحضور لهذا الرقم فقط
+            const records = attendanceData.filter(rec => rec.email === phone || rec.phone === phone);
+            attendanceTableBody.innerHTML = "";
+
+            if (records.length === 0) {
+                attendanceTableBody.innerHTML = `<tr><td colspan="2" style="text-align:center;">لا توجد بيانات حضور أو غياب</td></tr>`;
+            } else {
+                // رتب حسب التاريخ تنازلياً
+                records.sort((a, b) => new Date(b.date) - new Date(a.date));
+                records.forEach(rec => {
+                    attendanceTableBody.innerHTML += `
+          <tr>
+            <td>${rec.date}</td>
+            <td>${rec.status}</td>
+          </tr>
+        `;
+                });
+            }
+            attendanceModal.style.display = "block";
+        }
+
+        closeModalBtn.onclick = () => {
+            attendanceModal.style.display = "none";
+        }
+
+        window.onclick = (e) => {
+            if (e.target === attendanceModal) {
+                attendanceModal.style.display = "none";
+            }
+        }
+
+        renderServantsTable();
+    </script>
+
+</body>
+
+</html>

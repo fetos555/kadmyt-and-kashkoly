@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta charset="UTF-8" />
+    <title>شاشة البداية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #fff;
+        }
+        
+        img {
+            max-width: 300px;
+            width: 80%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <img src="logo.png" alt="لوجو الشركة" />
+
+    <script>
+        // بعد ثانيتين تحويل لصفحة تسجيل الدخول
+        setTimeout(() => {
+            window.location.href = "auth.html";
+        }, 2000);
+    </script>
+
+</body>
+
+</html>

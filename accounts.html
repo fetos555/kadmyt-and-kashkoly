@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta charset="UTF-8" />
+    <title>صفحة الحسابات - بدون تسجيل دخول</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+        body {
+            font-family: 'Tahoma', sans-serif;
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+            direction: rtl;
+            background-color: #e8f5e9;
+        }
+        
+        h1,
+        h2 {
+            text-align: center;
+            color: #2e7d32;
+        }
+        
+        #accountsSection {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+            color: #388e3c;
+        }
+        
+        select,
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #a5d6a7;
+            font-size: 16px;
+        }
+        
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background-color: #388e3c;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #2e7d32;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #a5d6a7;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .action-btns button {
+            margin: 0 5px;
+            padding: 5px 12px;
+            font-size: 14px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .edit-btn {
+            background-color: #0288d1;
+            color: white;
+        }
+        
+        .delete-btn {
+            background-color: #d32f2f;
+            color: white;
+        }
+        
+        #balance {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 20px;
+            color: #2e7d32;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>صفحة الحسابات</h1>
+
+    <div id="accountsSection">
+        <h2>عمليات الحسابات</h2>
+
+        <form id="accountForm">
+            <label for="typeInput">نوع العملية:</label>
+            <select id="typeInput" required>
+      <option value="" disabled selected>اختر النوع</option>
+      <option value="داخل">داخل</option>
+      <option value="اتصرف">اتصرف</option>
+    </select>
+
+            <label for="descInput">الوصف:</label>
+            <input type="text" id="descInput" placeholder="وصف العملية" required />
+
+            <label for="amountInput">المبلغ (بالجنيه):</label>
+            <input type="number" id="amountInput" min="0.01" step="0.01" placeholder="0.00" required />
+
+            <button type="submit">إضافة / تعديل العملية</button>
+            <button type="button" id="cancelEditBtn" style="display:none; background:#b71c1c; margin-top:10px;">إلغاء التعديل</button>
+            <button type="button" style="background: #388e3c; color: white; border: none; padding: 12px 25px; border-radius: 12px; font-size: 18px; cursor: pointer; transition: background-color 0.3s ease; max-width: 200px; margin-top: 10px;" onclick="window.location.href='index.html'">
+            الصفحة الرئيسية
+        </button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>نوع العملية</th>
+                    <th>الوصف</th>
+                    <th>المبلغ</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="accountsTableBody"></tbody>
+        </table>
+
+        <div id="balance">الرصيد الحالي: 0.00 جنيهاً</div>
+    </div>
+
+    <script>
+        const accountForm = document.getElementById("accountForm");
+        const typeInput = document.getElementById("typeInput");
+        const descInput = document.getElementById("descInput");
+        const amountInput = document.getElementById("amountInput");
+        const accountsTableBody = document.getElementById("accountsTableBody");
+        const balanceDiv = document.getElementById("balance");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+        let accountsData = [];
+        let editIndex = -1;
+
+        // تحميل البيانات من localStorage
+        function loadAccounts() {
+            const data = localStorage.getItem("accountsData");
+            if (data) {
+                accountsData = JSON.parse(data);
+            } else {
+                accountsData = [];
+            }
+        }
+
+        // حفظ البيانات في localStorage
+        function saveAccounts() {
+            localStorage.setItem("accountsData", JSON.stringify(accountsData));
+        }
+
+        // تحديث الجدول
+        function renderAccountsTable() {
+            accountsTableBody.innerHTML = "";
+            if (accountsData.length === 0) {
+                accountsTableBody.innerHTML = `<tr><td colspan="4" style="color:#388e3c; text-align:center;">لا توجد عمليات مسجلة</td></tr>`;
+                return;
+            }
+
+            accountsData.forEach((acc, index) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+        <td>${acc.type}</td>
+        <td>${acc.description}</td>
+        <td>${parseFloat(acc.amount).toFixed(2)}</td>
+        <td>
+          <button class="action-btns edit-btn" onclick="editAccount(${index})">تعديل</button>
+          <button class="action-btns delete-btn" onclick="deleteAccount(${index})">حذف</button>
+        </td>
+      `;
+                accountsTableBody.appendChild(tr);
+            });
+        }
+
+        // تحديث الرصيد
+        function updateBalance() {
+            let balance = 0;
+            accountsData.forEach(acc => {
+                if (acc.type === "داخل") {
+                    balance += parseFloat(acc.amount);
+                } else if (acc.type === "اتصرف") {
+                    balance -= parseFloat(acc.amount);
+                }
+            });
+            balanceDiv.textContent = `الرصيد الحالي: ${balance.toFixed(2)} جنيهاً`;
+        }
+
+        // إضافة أو تعديل عملية
+        accountForm.addEventListener("submit", e => {
+            e.preventDefault();
+
+            const acc = {
+                type: typeInput.value,
+                description: descInput.value.trim(),
+                amount: parseFloat(amountInput.value)
+            };
+
+            if (editIndex === -1) {
+                accountsData.push(acc);
+            } else {
+                accountsData[editIndex] = acc;
+                editIndex = -1;
+                cancelEditBtn.style.display = "none";
+                accountForm.querySelector("button[type='submit']").textContent = "إضافة / تعديل العملية";
+            }
+
+            saveAccounts();
+            renderAccountsTable();
+            updateBalance();
+            accountForm.reset();
+        });
+
+        // تفعيل تعديل
+        window.editAccount = function(index) {
+            const acc = accountsData[index];
+            typeInput.value = acc.type;
+            descInput.value = acc.description;
+            amountInput.value = acc.amount;
+            editIndex = index;
+            cancelEditBtn.style.display = "inline-block";
+            accountForm.querySelector("button[type='submit']").textContent = "تعديل العملية";
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        };
+
+        // حذف عملية
+        window.deleteAccount = function(index) {
+            if (confirm("هل تريد حذف هذه العملية؟")) {
+                accountsData.splice(index, 1);
+                saveAccounts();
+                renderAccountsTable();
+                updateBalance();
+            }
+        };
+
+        // إلغاء التعديل
+        cancelEditBtn.addEventListener("click", () => {
+            editIndex = -1;
+            accountForm.reset();
+            cancelEditBtn.style.display = "none";
+            accountForm.querySelector("button[type='submit']").textContent = "إضافة / تعديل العملية";
+        });
+
+        // بدء الصفحة
+        loadAccounts();
+        renderAccountsTable();
+        updateBalance();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta charset="UTF-8" />
+    <title>الصفحة الرئيسية - الكشكولي وخدمتي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif, Tahoma, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #4a148c;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        #pagesList {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+            padding: 0;
+            list-style: none;
+            margin: 0 auto;
+        }
+        
+        #pagesList li {
+            background: #ffffffcc;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            user-select: none;
+            padding: 20px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #6a1b9a;
+            border: 3px solid #ab47bc;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        #pagesList li:hover {
+            background: #f3e5f5cc;
+            border-color: #8e24aa;
+            color: #4a148c;
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px #ba68c8;
+        }
+        
+        #pagesList li a {
+            color: inherit;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #logoutBtn {
+            background: #d81b60;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 18px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 6px 12px rgba(216, 27, 96, 0.7);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            user-select: none;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        #logoutBtn:hover {
+            background-color: #ad1457;
+            transform: scale(1.05);
+            box-shadow: 0 8px 18px rgba(173, 20, 87, 0.8);
+        }
+        
+        @media (max-width: 480px) {
+            #pagesList li {
+                font-size: 1.4rem;
+                padding: 15px;
+            }
+            #logoutBtn {
+                font-size: 1.6rem;
+                padding: 16px 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>مرحبا بك في الكشكولي وخدمتي 🎉</h1>
+    <ul id="pagesList"></ul>
+
+    <button id="logoutBtn">تسجيل الخروج</button>
+
+    <script>
+        const pages = [{
+            name: "تسجيل الخدام الجدد",
+            href: "register_khadem.html"
+        }, {
+            name: "تسجيل وغياب الخدام",
+            href: "attendance_khadem.html"
+        }, {
+            name: "بيانات المخدومين",
+            href: "mashdom_register.html"
+        }, {
+            name: "غياب وحضور المخدومين",
+            href: "attendance_mashdom.html"
+        }, {
+            name: "صفحة الكشكول",
+            href: "kashkool.html"
+        }, {
+            name: "صفحة الحسبات",
+            href: "accounts.html"
+        }, {
+            name: "كل إيميلات الخدام",
+            href: "servants_emails.html"
+        }, {
+            name: "كل إيميلات المخدومين",
+            href: "makhdomin_emails.html"
+        }];
+
+        const pagesList = document.getElementById("pagesList");
+
+        function getUserRole() {
+            return localStorage.getItem("userRole") || "";
+        }
+
+        function appendPage(page) {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.href = page.href;
+            a.textContent = page.name;
+            li.appendChild(a);
+            pagesList.appendChild(li);
+        }
+
+        function showPages() {
+            const role = getUserRole();
+
+            if (!role) {
+                alert("لم يتم تسجيل الدخول");
+                window.location.href = "auth.html";
+                return;
+            }
+
+            pagesList.innerHTML = "";
+
+            if (role === "khadem") {
+                const restrictedPages = [
+                    "accounts.html",
+                    "servants_emails.html",
+                    "makhdomin_emails.html"
+                ];
+                pages.forEach(page => {
+                    if (!restrictedPages.includes(page.href)) {
+                        appendPage(page);
+                    }
+                });
+            } else {
+                pages.forEach(page => appendPage(page));
+            }
+        }
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.clear();
+            window.location.href = "auth.html";
+        });
+
+        window.onload = showPages;
+    </script>
+
+</body>
+
+</html>
